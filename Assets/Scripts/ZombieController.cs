@@ -18,9 +18,8 @@ public class ZombieController : MonoBehaviour
     public float attackRange = 0.9f;
     public float attackCooldown = 1f;
     public int scoreValue = 10;
-    public bool flipWithDirection = false;  // vire se o sprite for lateral
 
-    [Header("Animação (nomes dos estados no Animator)")]
+    [Header("Animação (nomes dos estados no SpriteSet)")]
     public string idleState = "Idle";
     public string moveState = "Walk";       // Turista: "Run"
     public string attackState = "Attack1";
@@ -28,20 +27,17 @@ public class ZombieController : MonoBehaviour
     public string dieState = "Die";
 
     [Header("Efeitos (opcional)")]
-    public GameObject hitEffectPrefab;      // ex.: partícula de sangue
-    public float deathDelay = 1.5f;
+    public GameObject hitEffectPrefab;      // ex.: prefab de sangue
+    public float deathDelay = 2f;
 
     private Rigidbody2D rb;
     private Health health;
-    private Animator animator;
-    private SpriteRenderer sr;
+    private DirectionalSpriteAnimator anim;
     private Transform player;
     private Health playerHealth;
 
     private float nextAttackTime;
-    private float attackAnimUntil;
     private float stunUntil;
-    private string currentState;
     private bool dead;
     private int lastHp;
 
@@ -58,8 +54,8 @@ public class ZombieController : MonoBehaviour
     {
         rb = GetComponent<Rigidbody2D>();
         health = GetComponent<Health>();
-        animator = GetComponentInChildren<Animator>();
-        sr = GetComponentInChildren<SpriteRenderer>();
+        anim = GetComponent<DirectionalSpriteAnimator>();
+        if (anim == null) anim = GetComponentInChildren<DirectionalSpriteAnimator>();
 
         rb.gravityScale = 0f;
         rb.freezeRotation = true;
@@ -96,13 +92,7 @@ public class ZombieController : MonoBehaviour
         if (player == null || (playerHealth != null && playerHealth.IsDead))
         {
             Stop();
-            PlayState(idleState);
-            return;
-        }
-
-        if (Time.time < stunUntil)
-        {
-            Stop();
+            SetState(idleState);
             return;
         }
 
@@ -112,31 +102,34 @@ public class ZombieController : MonoBehaviour
         if (detectionRange > 0f && dist > detectionRange)
         {
             Stop();
-            PlayState(idleState);
+            SetState(idleState);
+            return;
+        }
+
+        if (anim != null) anim.SetFacing(toPlayer);
+
+        if (Time.time < stunUntil)
+        {
+            Stop();
             return;
         }
 
         if (dist <= attackRange)
         {
             Stop();
+            SetState(idleState);
             if (Time.time >= nextAttackTime)
             {
                 nextAttackTime = Time.time + attackCooldown;
-                attackAnimUntil = Time.time + 0.5f;
                 if (playerHealth != null) playerHealth.TakeDamage(contactDamage);
-                PlayState(attackState, true);
-            }
-            else if (Time.time >= attackAnimUntil)
-            {
-                PlayState(idleState);
+                if (anim != null) anim.PlayOnce(attackState, 1.5f);
             }
             return;
         }
 
         Vector2 dir = toPlayer / dist;
         rb.linearVelocity = dir * speed;
-        PlayState(moveState);
-        if (flipWithDirection && sr != null) sr.flipX = dir.x < 0f;
+        SetState(moveState);
     }
 
     void HandleHealthChanged(int current, int max)
@@ -146,7 +139,7 @@ public class ZombieController : MonoBehaviour
         if (current < lastHp)
         {
             stunUntil = Time.time + 0.2f;
-            if (current > 0) PlayState(hitState, true);
+            if (current > 0 && anim != null) anim.PlayOnce(hitState, 2.5f);
             if (hitEffectPrefab != null)
             {
                 GameObject fx = Instantiate(hitEffectPrefab, transform.position, Quaternion.identity);
@@ -161,7 +154,7 @@ public class ZombieController : MonoBehaviour
         dead = true;
         Stop();
         rb.simulated = false; // some colisão, balas passam
-        PlayState(dieState, true);
+        if (anim != null) anim.PlayHold(dieState);
 
         if (isHorde) HordeAlive = Mathf.Max(0, HordeAlive - 1);
         if (GameManager.Instance != null) GameManager.Instance.AddScore(scoreValue);
@@ -175,17 +168,8 @@ public class ZombieController : MonoBehaviour
         rb.linearVelocity = Vector2.zero;
     }
 
-    // Só troca de estado se ele existir no Animator (não quebra se o nome estiver errado)
-    void PlayState(string stateName, bool force = false)
+    void SetState(string state)
     {
-        if (animator == null || animator.runtimeAnimatorController == null) return;
-        if (string.IsNullOrEmpty(stateName)) return;
-        if (!force && stateName == currentState) return;
-
-        int hash = Animator.StringToHash(stateName);
-        if (!animator.HasState(0, hash)) return;
-
-        animator.Play(hash, 0, 0f);
-        currentState = stateName;
+        if (anim != null) anim.SetState(state);
     }
 }

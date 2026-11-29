@@ -12,7 +12,8 @@ public class GameManager : MonoBehaviour
     public PlayerController player;
 
     [Header("Personagem escolhido (0 = Capitão, 1 = Capitã)")]
-    public Sprite[] characterSprites = new Sprite[2];
+    public SpriteSet[] characterSpriteSets = new SpriteSet[2];   // animações (SpriteSet_Sobrevivente...)
+    public Sprite[] characterSprites = new Sprite[2];            // reserva: sprite parado
     public Sprite[] characterPortraits = new Sprite[2];
     public Image portraitImage;
 
@@ -71,8 +72,12 @@ public class GameManager : MonoBehaviour
 
         if (player != null)
         {
+            DirectionalSpriteAnimator anim = player.GetComponent<DirectionalSpriteAnimator>();
             SpriteRenderer sr = player.GetComponent<SpriteRenderer>();
-            if (sr != null && idx < characterSprites.Length && characterSprites[idx] != null)
+
+            if (anim != null && idx < characterSpriteSets.Length && characterSpriteSets[idx] != null)
+                anim.SetSpriteSet(characterSpriteSets[idx]);
+            else if (sr != null && idx < characterSprites.Length && characterSprites[idx] != null)
                 sr.sprite = characterSprites[idx];
         }
 

@@ -7,15 +7,22 @@ public class PlayerController : MonoBehaviour
     public float speed = 4f;
     public bool canMove = true;
 
-    [Header("Animação (opcional)")]
-    public Animator animator;
+    [Header("Animação (nomes dos estados no SpriteSet)")]
+    public string idleState = "Idle";
+    public string moveState = "Run";
+    public string hitState = "TakeDamage";
+    public string dieState = "Die";
 
     // Direção para onde o player está mirando (usada pelo PlayerShooting)
-    public Vector2 AimDirection { get; private set; } = Vector2.right;
+    public Vector2 AimDirection { get; private set; } = Vector2.down;
 
     private Rigidbody2D rb;
+    private DirectionalSpriteAnimator anim;
+    private Health health;
     private Vector2 movement;
     private Camera cam;
+    private bool dead;
+    private int lastHp;
 
     void Start()
     {
@@ -23,14 +30,32 @@ public class PlayerController : MonoBehaviour
         rb.gravityScale = 0f;
         rb.freezeRotation = true;
         cam = Camera.main;
-        if (animator == null) animator = GetComponent<Animator>();
+        anim = GetComponent<DirectionalSpriteAnimator>();
+
+        health = GetComponent<Health>();
+        if (health != null)
+        {
+            lastHp = health.CurrentHealth;
+            health.OnHealthChanged += HandleHealthChanged;
+            health.OnDied += HandleDied;
+        }
+    }
+
+    void OnDestroy()
+    {
+        if (health != null)
+        {
+            health.OnHealthChanged -= HandleHealthChanged;
+            health.OnDied -= HandleDied;
+        }
     }
 
     void Update()
     {
-        if (!canMove)
+        if (dead || !canMove)
         {
             movement = Vector2.zero;
+            if (!dead && anim != null) anim.SetState(idleState);
             return;
         }
 
@@ -47,7 +72,11 @@ public class PlayerController : MonoBehaviour
         Vector2 dir = (Vector2)mouse - rb.position;
         if (dir.sqrMagnitude > 0.01f) AimDirection = dir.normalized;
 
-        UpdateAnimator();
+        if (anim != null)
+        {
+            anim.SetFacing(AimDirection);
+            anim.SetState(movement != Vector2.zero ? moveState : idleState);
+        }
     }
 
     void FixedUpdate()
@@ -55,11 +84,25 @@ public class PlayerController : MonoBehaviour
         rb.linearVelocity = movement * speed;
     }
 
-    void UpdateAnimator()
+    // Usado pelo PlayerShooting
+    public void PlayShootAnimation(string state, float speedMultiplier)
     {
-        if (animator == null || animator.runtimeAnimatorController == null) return;
-        animator.SetFloat("MoveX", AimDirection.x);
-        animator.SetFloat("MoveY", AimDirection.y);
-        animator.SetBool("IsMoving", movement != Vector2.zero);
+        if (anim != null && !dead && !string.IsNullOrEmpty(state)) anim.PlayOnce(state, speedMultiplier);
+    }
+
+    void HandleHealthChanged(int current, int max)
+    {
+        if (dead) return;
+        if (current < lastHp && current > 0 && anim != null) anim.PlayOnce(hitState, 2.5f);
+        lastHp = current;
+    }
+
+    void HandleDied(Health h)
+    {
+        dead = true;
+        canMove = false;
+        movement = Vector2.zero;
+        if (rb != null) rb.linearVelocity = Vector2.zero;
+        if (anim != null) anim.PlayHold(dieState);
     }
 }

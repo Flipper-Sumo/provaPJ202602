@@ -5,13 +5,19 @@ using UnityEngine;
 public class PlayerShooting : MonoBehaviour
 {
     public Bullet bulletPrefab;
-    public Transform firePoint;      // opcional: ponta do rifle
+    public Transform firePoint;      // ponta do rifle (filho vazio do Player)
     public float fireRate = 0.25f;
 
     [Header("Munição")]
     public int maxAmmo = 60;
     public int startAmmo = 30;
     public int CurrentAmmo { get; private set; }
+
+    [Header("Efeitos e animação (opcional)")]
+    public GameObject muzzleFlashPrefab;       // prefab com DirectionalSpriteAnimator (SpriteSet_GunFire)
+    public float muzzleFlashLifetime = 0.2f;   // usado se o prefab não se destruir sozinho
+    public string shootState = "Attack1";      // estado do SpriteSet do Player (teste Attack3 / Attack4)
+    public float shootAnimSpeed = 3f;
 
     public event Action<int> OnAmmoChanged;
 
@@ -39,8 +45,29 @@ public class PlayerShooting : MonoBehaviour
         OnAmmoChanged?.Invoke(CurrentAmmo);
 
         Vector3 pos = firePoint != null ? firePoint.position : transform.position;
+        Vector2 dir = player.AimDirection;
+
         Bullet b = Instantiate(bulletPrefab, pos, Quaternion.identity);
-        b.Launch(player.AimDirection);
+        b.Launch(dir);
+
+        if (muzzleFlashPrefab != null)
+        {
+            GameObject fx = Instantiate(muzzleFlashPrefab, pos, Quaternion.identity);
+            DirectionalSpriteAnimator fxAnim = fx.GetComponent<DirectionalSpriteAnimator>();
+            if (fxAnim != null)
+            {
+                fxAnim.SetFacing(dir);
+                if (!fxAnim.destroyWhenFinished) Destroy(fx, muzzleFlashLifetime);
+            }
+            else
+            {
+                float angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
+                fx.transform.rotation = Quaternion.Euler(0f, 0f, angle);
+                Destroy(fx, muzzleFlashLifetime);
+            }
+        }
+
+        player.PlayShootAnimation(shootState, shootAnimSpeed);
     }
 
     public void AddAmmo(int amount)

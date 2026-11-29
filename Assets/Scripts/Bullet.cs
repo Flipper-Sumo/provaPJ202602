@@ -8,8 +8,9 @@ public class Bullet : MonoBehaviour
     public float lifetime = 1f;
 
     [Header("Partículas (opcional)")]
-    public GameObject muzzleFlashPrefab;   // clarão ao disparar
-    public GameObject hitEffectPrefab;     // sangue ao acertar um zumbi
+    public GameObject muzzleFlashPrefab;   // clarão ao disparar (sprites de GunFire)
+    public GameObject hitEffectPrefab;     // sangue ao acertar um zumbi (sprites de Blood)
+    public float flashAngleOffset = 0f;    // ajuste se o clarão aparecer girado errado
 
     private Rigidbody2D rb;
 
@@ -26,7 +27,7 @@ public class Bullet : MonoBehaviour
         float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
         transform.rotation = Quaternion.Euler(0f, 0f, angle);
 
-        if (muzzleFlashPrefab != null) SpawnEffect(muzzleFlashPrefab, transform.position);
+        if (muzzleFlashPrefab != null) SpawnMuzzleFlash(direction, angle);
     }
 
     void OnTriggerEnter2D(Collider2D other)
@@ -38,15 +39,31 @@ public class Bullet : MonoBehaviour
         if (h != null)
         {
             h.TakeDamage(damage);
-            if (hitEffectPrefab != null) SpawnEffect(hitEffectPrefab, transform.position);
+            if (hitEffectPrefab != null) SpawnEffect(hitEffectPrefab, transform.position, Quaternion.identity);
         }
 
         Destroy(gameObject);
     }
 
-    static void SpawnEffect(GameObject prefab, Vector3 position)
+    // Se o clarão tiver DirectionalSpriteAnimator, ele escolhe a linha (direção) do sprite sheet.
+    // Se não tiver, o objeto é apenas girado para o lado da mira (use Flash Angle Offset para corrigir).
+    void SpawnMuzzleFlash(Vector2 direction, float angle)
     {
-        GameObject fx = Instantiate(prefab, position, Quaternion.identity);
-        Destroy(fx, 2f);
+        GameObject fx = Instantiate(muzzleFlashPrefab, transform.position, Quaternion.Euler(0f, 0f, angle + flashAngleOffset));
+
+        DirectionalSpriteAnimator dirAnim = fx.GetComponent<DirectionalSpriteAnimator>();
+        if (dirAnim != null)
+        {
+            fx.transform.rotation = Quaternion.identity;
+            dirAnim.SetFacing(direction);
+        }
+
+        Destroy(fx, 1.5f);
+    }
+
+    static void SpawnEffect(GameObject prefab, Vector3 position, Quaternion rotation)
+    {
+        GameObject fx = Instantiate(prefab, position, rotation);
+        Destroy(fx, 1.5f);
     }
 }

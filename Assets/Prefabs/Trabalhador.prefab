@@ -10,11 +10,11 @@ GameObject:
   m_Component:
   - component: {fileID: 4521348132522129690}
   - component: {fileID: 6788637454517663690}
-  - component: {fileID: 6298123116057972165}
   - component: {fileID: 160227386045385695}
   - component: {fileID: 27567402523960388}
   - component: {fileID: 6471502783664690475}
   - component: {fileID: 586689622983549534}
+  - component: {fileID: 99124733236361623}
   m_Layer: 0
   m_Name: Trabalhador
   m_TagString: Untagged
@@ -96,28 +96,6 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
---- !u!95 &6298123116057972165
-Animator:
-  serializedVersion: 7
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6686811829331494719}
-  m_Enabled: 1
-  m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 9100000, guid: 35791386d6fbdf54ab07faf6e7fc7d62, type: 2}
-  m_CullingMode: 0
-  m_UpdateMode: 0
-  m_ApplyRootMotion: 0
-  m_LinearVelocityBlending: 0
-  m_StabilizeFeet: 0
-  m_AnimatePhysics: 0
-  m_WarningMessage: 
-  m_HasTransformHierarchy: 1
-  m_AllowConstantClipSamplingOptimization: 1
-  m_KeepAnimatorStateOnDisable: 0
-  m_WriteDefaultValuesOnDisable: 0
 --- !u!50 &160227386045385695
 Rigidbody2D:
   serializedVersion: 5
@@ -175,10 +153,9 @@ MonoBehaviour:
   speed: 1.8
   detectionRange: 10
   contactDamage: 20
-  attackRange: 0.9
+  attackRange: 0.5
   attackCooldown: 1
   scoreValue: 40
-  flipWithDirection: 0
   idleState: Idle
   moveState: Walk
   attackState: Attack1
@@ -221,4 +198,22 @@ CircleCollider2D:
   m_CompositeOperation: 0
   m_CompositeOrder: 0
   m_Offset: {x: 0, y: 0}
-  m_Radius: 0.64
+  m_Radius: 0.15
+--- !u!114 &99124733236361623
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6686811829331494719}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 13be49cf85ced6a428663495ec4195fe, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DirectionalSpriteAnimator
+  spriteSet: {fileID: 11400000, guid: cca6064a47031c64aa81b3cbebd501cb, type: 2}
+  startState: Idle
+  fpsOverride: 0
+  playOnceOnStart: 0
+  destroyWhenFinished: 0
+  debugRow: -1
