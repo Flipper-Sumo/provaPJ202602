@@ -50,6 +50,7 @@ private int lastHp;
 Onde speed e canMove Controlam a velocidade de deslocamento e se o jogador pode se mover; idleState, moveState, hitState e dieState são os nomes das animações usadas no DirectionalSpriteAnimator; AimDirection é a direção normalizada da mira em direção ao mouse (consumida pelo PlayerShooting); rb, anim, health e cam são referências em cache para física (Rigidbody2D), animação, sistema de vida e câmera principal; e dead e lastHp controlam o estado de morte e rastreiam a vida anterior para detectar quando o jogador sofreu dano.
 
 No código: 
+
 *- Start() e OnDestroy():* Configuram o Rigidbody2D (gravidade zero e rotação travada) e inscrevem/desinscrevem o script nos eventos do componente Health.
 
 *- Update():* Lê as teclas de movimento (WASD/Setas), calcula a direção do mouse (ScreenToWorldPoint) e atualiza para onde o sprite olha e qual animação (Idle/Run) deve tocar.
@@ -76,6 +77,7 @@ public float flashAngleOffset = 0f;
 As variáveis speed, damage e lifetim definem a velocidade do tiro, o dano causado ao alvo e o tempo máximo até o projétil se autodestruir; já as de muzzleFlashPrefab e hitEffectPrefab são prefabs opcionais para o clarão do disparo e o efeito de impacto (ex.: sangue); e, por fim, a flashAngleOffset oferece ajuste manual de rotação caso o sprite do clarão apareça desalinhado.
 
  No código:
+
 *- Awake():* Obtém o Rigidbody2D, zera a gravidade e agenda a destruição automática da bala após o tempo de lifetime.
 
 *- Launch():* Aplica a velocidade na direção do disparo, rotaciona o projétil para apontar no sentido do tiro e chama o efeito de clarão, se configurado.
@@ -97,6 +99,7 @@ public int amount = 20;
 A PickupType (enum) define os dois tipos possíveis de coletáveis: Ammo (munição) e Health (vida); Enquanto isso, a type escolhe no Inspector se o prefab funcionará como pacote de munição ou kit médico; e amount define a quantidade de munição ou vida restaurada ao coletar o item (padrão: 20).
 
 No código:
+
 *- Reset():* Configura automaticamente o Collider2D obrigatório como Trigger (isTrigger = true) ao adicionar o script no objeto.
 
 *- OnTriggerEnter2D():* Detecta a colisão apenas com o jogador (Player). Verifica se o jogador já está com a munição (PlayerShooting) ou a vida (Health) no máximo — caso não esteja, adiciona o valor de amount (AddAmmo ou Heal) e destrói o coletável.
@@ -116,6 +119,7 @@ public event Action<Health> OnDied;
 Onde, maxHealth define a quantidade máxima de vida da entidade (padrão: 100); já a CurrentHealth e IsDead são propriedades públicas (somente leitura externa) que informam a vida atual e se a entidade já morreu; e OnHealthChanged e OnDied são eventos (Action) disparados para avisar outros scripts (como HUD, PlayerController ou IA) quando a vida muda ou chega a zero.
 
 No código:
+
 *- Awake() e Start():* Inicializa a vida no máximo (CurrentHealth = maxHealth) e dispara o OnHealthChanged no início para sincronizar interfaces como barras de vida.
 
 *- TakeDamage():* Reduz a vida sem deixá-la negativa (Mathf.Max), notifica o OnHealthChanged e, caso chegue a 0, marca IsDead = true e dispara o evento OnDied.
